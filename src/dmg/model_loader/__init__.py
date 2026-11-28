@@ -6,6 +6,11 @@ zero-copy memory-mapped weight loading, tensor sharding for distributed
 nodes, and weight integrity verification.
 """
 
+from dmg.model_loader.telemetry import (
+    ClusterHealthReport,
+    MemoryGridTelemetryCollector,
+    MemoryNodeMetrics,
+)
 from dmg.model_loader.topology_orchestrator import (
     ShardAllocationPlan,
     ShardTopologyOrchestrator,
@@ -116,4 +121,7 @@ __all__ = [
     "ShardAllocationPlan",
     "TopologyPreflightReport",
     "ShardTopologyOrchestrator",
+    "MemoryNodeMetrics",
+    "ClusterHealthReport",
+    "MemoryGridTelemetryCollector",
 ]
