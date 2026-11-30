@@ -6,6 +6,10 @@ zero-copy memory-mapped weight loading, tensor sharding for distributed
 nodes, and weight integrity verification.
 """
 
+from dmg.model_loader.cli import (
+    ClusterPreflightRunner,
+    ClusterReadinessCheck,
+)
 from dmg.model_loader.corruption_handler import (
     CorruptedTensorFault,
     CorruptedWeightHandler,
@@ -148,4 +152,6 @@ __all__ = [
     "ModelLoadingProfiler",
     "LayerCompatibilityReport",
     "DistributedWorkflowCoordinator",
+    "ClusterReadinessCheck",
+    "ClusterPreflightRunner",
 ]
