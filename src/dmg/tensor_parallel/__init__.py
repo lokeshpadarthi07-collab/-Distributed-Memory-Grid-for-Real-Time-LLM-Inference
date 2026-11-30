@@ -27,6 +27,8 @@ from dmg.tensor_parallel.config import (
     ParallelAttentionConfig,
     TensorParallelConfig,
 )
+from dmg.tensor_parallel.input_distribution import AttentionInputDistributor
+from dmg.tensor_parallel.validator import TensorShapeValidator
 from dmg.tensor_parallel.engine import DistributedInferenceEngine
 from dmg.tensor_parallel.exceptions import (
     AttentionHeadSplitError,
@@ -123,4 +125,6 @@ __all__ = [
     "QuantizedCommunicator",
     "SpeculativeTreeMask",
     "SpeculativeAttentionVerifier",
+    "TensorShapeValidator",
+    "AttentionInputDistributor",
 ]
