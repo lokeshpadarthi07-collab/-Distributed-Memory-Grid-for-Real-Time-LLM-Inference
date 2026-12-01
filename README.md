@@ -26,6 +26,7 @@ This repository contains the complete implementation of **Member 3 (Tensor Paral
 | **Day 12** | Week 3 - Milestone | **Quantized Communication & Bandwidth Compressor** | `ActivationCompressor` (INT8 / FP8-E4M3 dynamic quantization), `QuantizedCommunicator` (4x network transmission bandwidth reduction during All-Reduce). |
 | **Day 13** | Week 3 - Milestone | **Speculative Decoding Parallel Attention & Tree-Attention** | `SpeculativeTreeMask` (DAG attention masks for candidate token trees), `SpeculativeAttentionVerifier` (per-rank candidate evaluation, selective commit & KV rollback). |
 | **Day 14** | Week 3 - Milestone | **Input Tensor Distribution & Robust Shape Validation** | `TensorShapeValidator` (multi-rank dimensional constraint validator), `AttentionInputDistributor` (Megatron-style input replication & sequence-parallel partitioning). |
+| **Day 15** | Week 3 - Milestone | **Worker Fault Tolerance & Communication Failure Recovery** | `FaultTolerantCommunicator` (heartbeat tracking, timeout detection, degraded-mode All-Reduce compensation). |
 
 ---
 

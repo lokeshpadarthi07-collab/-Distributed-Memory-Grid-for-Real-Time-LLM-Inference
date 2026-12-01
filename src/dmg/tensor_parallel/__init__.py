@@ -60,6 +60,11 @@ from dmg.tensor_parallel.profiler import (
     ProfilingRecord,
     TensorParallelProfiler,
 )
+from dmg.tensor_parallel.resilience import (
+    FaultTolerantCommunicator,
+    NodeHealthStatus,
+    RankHeartbeat,
+)
 from dmg.tensor_parallel.rotary import (
     GQAHeadExpander,
     RotaryEmbedding,
@@ -127,4 +132,7 @@ __all__ = [
     "SpeculativeAttentionVerifier",
     "TensorShapeValidator",
     "AttentionInputDistributor",
+    "NodeHealthStatus",
+    "RankHeartbeat",
+    "FaultTolerantCommunicator",
 ]
