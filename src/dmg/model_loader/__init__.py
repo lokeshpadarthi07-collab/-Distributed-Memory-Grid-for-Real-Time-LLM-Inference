@@ -6,6 +6,12 @@ zero-copy memory-mapped weight loading, tensor sharding for distributed
 nodes, and weight integrity verification.
 """
 
+from dmg.model_loader.compatibility_report import (
+    ArchitecturePreset,
+    CompatibilityMatrixEntry,
+    CompatibilityMatrixEvaluator,
+    CompatibilityReport,
+)
 from dmg.model_loader.cli import (
     ClusterPreflightRunner,
     ClusterReadinessCheck,
@@ -154,4 +160,8 @@ __all__ = [
     "DistributedWorkflowCoordinator",
     "ClusterReadinessCheck",
     "ClusterPreflightRunner",
+    "ArchitecturePreset",
+    "CompatibilityMatrixEntry",
+    "CompatibilityReport",
+    "CompatibilityMatrixEvaluator",
 ]
