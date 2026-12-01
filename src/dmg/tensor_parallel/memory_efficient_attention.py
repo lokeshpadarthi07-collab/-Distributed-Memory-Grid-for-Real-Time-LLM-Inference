@@ -86,6 +86,8 @@ class ChunkedAttentionKernel:
         block_size: int = 64,
         causal_mask: bool = True,
         sliding_window: Optional[int] = None,
+        alibi_slope: Optional[float] = None,
+        start_pos: int = 0,
     ) -> List[List[float]]:
         """
         Compute attention(Q, K, V) in tiles of key/values.
@@ -129,6 +131,8 @@ class ChunkedAttentionKernel:
                         continue
 
                     dot = sum(q_i[d] * k_vec[d] for d in range(head_dim)) * scale
+                    if alibi_slope is not None:
+                        dot += alibi_slope * (col_idx - (start_pos + i))
                     scores_tile.append(dot)
 
                 accum.update(scores_tile, v_chunk)

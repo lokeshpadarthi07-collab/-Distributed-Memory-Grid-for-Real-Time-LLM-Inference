@@ -65,6 +65,7 @@ class ParallelAttentionConfig:
     use_rope: bool = False
     rope_theta: float = 10000.0
     max_position_embeddings: int = 4096
+    use_alibi: bool = False
     use_chunked_attention: bool = False
     chunk_size: int = 64
     sliding_window: Optional[int] = None
@@ -82,6 +83,10 @@ class ParallelAttentionConfig:
         if self.num_attention_heads <= 0:
             raise InvalidParallelConfigError(
                 f"num_attention_heads must be > 0, got {self.num_attention_heads}"
+            )
+        if self.use_rope and self.use_alibi:
+            raise InvalidParallelConfigError(
+                "use_rope and use_alibi cannot both be enabled simultaneously"
             )
 
         # Default num_key_value_heads to num_attention_heads (MHA)

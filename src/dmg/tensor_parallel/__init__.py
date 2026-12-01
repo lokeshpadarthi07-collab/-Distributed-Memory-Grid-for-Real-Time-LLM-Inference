@@ -4,6 +4,10 @@ Distributed Memory Grid - Member 3: Tensor Parallelism (Attention Heads).
 
 from __future__ import annotations
 
+from dmg.tensor_parallel.alibi import (
+    AlibiSlopeCalculator,
+    ParallelAlibiBias,
+)
 from dmg.tensor_parallel.attention import (
     ColumnParallelLinear,
     ParallelSelfAttention,
@@ -161,4 +165,6 @@ __all__ = [
     "EndToEndInferencePipeline",
     "RingAttentionCommunicator",
     "RingSelfAttention",
+    "AlibiSlopeCalculator",
+    "ParallelAlibiBias",
 ]

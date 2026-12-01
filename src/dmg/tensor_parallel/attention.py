@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
+from dmg.tensor_parallel.alibi import ParallelAlibiBias
 from dmg.tensor_parallel.config import ParallelAttentionConfig, TensorParallelConfig
 from dmg.tensor_parallel.exceptions import ParallelShapeMismatchError
 from dmg.tensor_parallel.interfaces import ParallelAttentionProtocol
@@ -158,6 +159,15 @@ class ParallelSelfAttention(ParallelAttentionProtocol):
             if (config.use_rope and config.head_dim is not None)
             else None
         )
+        self.alibi_bias = (
+            ParallelAlibiBias(
+                num_heads=config.num_attention_heads,
+                world_size=config.tp_config.world_size,
+                rank=config.tp_config.rank,
+            )
+            if config.use_alibi
+            else None
+        )
 
     def _compute_scaled_dot_product_python(
         self,
@@ -165,6 +175,8 @@ class ParallelSelfAttention(ParallelAttentionProtocol):
         k: List[List[float]],
         v: List[List[float]],
         causal_mask: bool = True,
+        alibi_slope: Optional[float] = None,
+        start_pos: int = 0,
     ) -> List[List[float]]:
         """
         Pure Python implementation of Scaled Dot-Product Attention for a single head.
@@ -177,10 +189,12 @@ class ParallelSelfAttention(ParallelAttentionProtocol):
         kt = _transpose_2d(k)
         scores = _matmul_2d(q, kt)  # [seq_len, seq_len]
 
-        # Scale scores and apply causal masking
+        # Scale scores, apply optional ALiBi relative bias, and apply causal masking
         for i in range(seq_len):
             for j in range(seq_len):
                 scores[i][j] *= scale
+                if alibi_slope is not None:
+                    scores[i][j] += alibi_slope * (j - (start_pos + i))
                 if causal_mask and j > i:
                     scores[i][j] = -1e9  # Mask future tokens
 
@@ -238,6 +252,12 @@ class ParallelSelfAttention(ParallelAttentionProtocol):
                 k_h = [row[start:end] for row in k]
                 v_h = [row[start:end] for row in v]
 
+                alibi_slope = (
+                    self.alibi_bias.local_slopes[h]
+                    if self.alibi_bias is not None
+                    else None
+                )
+
                 if self.config.use_chunked_attention:
                     out_h = ChunkedAttentionKernel.chunked_scaled_dot_product(
                         q_h,
@@ -246,10 +266,17 @@ class ParallelSelfAttention(ParallelAttentionProtocol):
                         block_size=self.config.chunk_size,
                         causal_mask=causal_mask,
                         sliding_window=self.config.sliding_window,
+                        alibi_slope=alibi_slope,
+                        start_pos=start_pos,
                     )
                 else:
                     out_h = self._compute_scaled_dot_product_python(
-                        q_h, k_h, v_h, causal_mask=causal_mask
+                        q_h,
+                        k_h,
+                        v_h,
+                        causal_mask=causal_mask,
+                        alibi_slope=alibi_slope,
+                        start_pos=start_pos,
                     )
                 local_head_outputs.append(out_h)
 
