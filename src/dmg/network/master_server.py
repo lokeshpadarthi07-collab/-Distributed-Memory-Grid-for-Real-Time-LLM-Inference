@@ -5,11 +5,23 @@ import contextlib
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Any, Dict, List
 
 import grpc
 
 from dmg.network.generated import grid_pb2, grid_pb2_grpc
+
+try:
+    from dmg.core.interfaces import WorkerShardTarget
+except ImportError:  # pragma: no cover - fallback when core interfaces are absent
+    @dataclass
+    class WorkerShardTarget:  # type: ignore[no-redef]
+        node_id: str
+        rank: int
+        world_size: int
+        host: str
+        port: int
+        metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -24,6 +36,21 @@ class WorkerRecord:
     world_size: int
     state: str = "READY"
     last_seen: float = field(default_factory=time.monotonic)
+
+    def to_shard_target(self) -> WorkerShardTarget:
+        """Converts this worker record into a WorkerShardTarget for downstream consumers."""
+        effective_world_size = max(self.world_size, self.rank + 1, 1)
+        return WorkerShardTarget(
+            node_id=self.worker_id,
+            rank=self.rank,
+            world_size=effective_world_size,
+            host=self.host,
+            port=self.port,
+            metadata={
+                "available_memory_bytes": self.available_memory_bytes,
+                "state": self.state,
+            },
+        )
 
 
 class MasterRegistry:
@@ -56,6 +83,15 @@ class MasterRegistry:
             return [
                 worker_id
                 for worker_id, worker in self._workers.items()
+                if worker.state != "OFFLINE"
+            ]
+
+    async def get_active_shard_targets(self) -> List[WorkerShardTarget]:
+        """Returns WorkerShardTarget entries for all non-offline workers."""
+        async with self._lock:
+            return [
+                worker.to_shard_target()
+                for worker in self._workers.values()
                 if worker.state != "OFFLINE"
             ]
 
