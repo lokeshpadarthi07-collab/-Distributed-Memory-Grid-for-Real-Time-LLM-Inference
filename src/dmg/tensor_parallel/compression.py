@@ -204,3 +204,6 @@ class QuantizedCommunicator(CommunicatorProtocol):
 
     def broadcast(self, tensor: Any, src_rank: int = 0, op_id: Optional[str] = None) -> Any:
         return self.base_communicator.broadcast(tensor, src_rank=src_rank)
+
+    def reduce_scatter_sum(self, tensor: Any, dim: int = 0, op_id: Optional[str] = None) -> Any:
+        return self.base_communicator.reduce_scatter_sum(tensor, dim=dim)

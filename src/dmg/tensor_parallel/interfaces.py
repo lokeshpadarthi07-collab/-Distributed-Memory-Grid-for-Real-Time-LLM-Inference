@@ -35,6 +35,10 @@ class CommunicatorProtocol(Protocol):
         """Broadcast tensor from src_rank to all ranks."""
         ...
 
+    def reduce_scatter_sum(self, tensor: Any, dim: int = 0) -> Any:
+        """Perform Reduce-Scatter Sum across ranks, returning local rank slice along dim."""
+        ...
+
 
 @runtime_checkable
 class TensorSplitterProtocol(Protocol):

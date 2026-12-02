@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from dmg.tensor_parallel.config import CommBackend, TensorParallelConfig
 from dmg.tensor_parallel.exceptions import CommunicationSyncError
 from dmg.tensor_parallel.interfaces import CommunicatorProtocol
-from dmg.tensor_parallel.splitting import _concat_dim, _get_shape
+from dmg.tensor_parallel.splitting import TensorSplitter, _concat_dim, _get_shape
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +101,13 @@ class MockCommunicatorGroup:
         self.collective_op_count += 1
         return copy.deepcopy(src_tensor)
 
+    def compute_reduce_scatter(self, op_id: str, rank: int, dim: int = 0) -> Any:
+        """Execute in-memory Reduce-Scatter Sum returning rank's slice along dim."""
+        reduced = self.compute_all_reduce(op_id)
+        return TensorSplitter.split_along_dim(
+            reduced, dim=dim, world_size=self.world_size, rank=rank
+        )
+
 
 class MockCommunicator(CommunicatorProtocol):
     """Rank-local communicator communicating via MockCommunicatorGroup."""
@@ -151,6 +158,14 @@ class MockCommunicator(CommunicatorProtocol):
         if tensor is not None:
             self._group.register_step(oid, self.rank, tensor)
         return self._group.compute_broadcast(oid, src_rank=src_rank)
+
+    def reduce_scatter_sum(
+        self, tensor: Optional[Any] = None, dim: int = 0, op_id: Optional[str] = None
+    ) -> Any:
+        oid = op_id or self._next_op_id("reduce_scatter")
+        if tensor is not None:
+            self._group.register_step(oid, self.rank, tensor)
+        return self._group.compute_reduce_scatter(oid, self.rank, dim=dim)
 
 
 class TorchDistributedCommunicator(CommunicatorProtocol):
@@ -228,6 +243,21 @@ class TorchDistributedCommunicator(CommunicatorProtocol):
             return tensor
         except Exception as exc:
             raise CommunicationSyncError(f"torch.distributed broadcast failed: {exc}")
+
+    def reduce_scatter_sum(self, tensor: Any, dim: int = 0) -> Any:
+        """Execute torch.distributed.reduce_scatter along specified dimension."""
+        try:
+            import torch
+            import torch.distributed as dist
+
+            if not dist.is_initialized():
+                self.init_distributed()
+            input_chunks = list(torch.chunk(tensor, self.world_size, dim=dim))
+            output = torch.empty_like(input_chunks[self.rank])
+            dist.reduce_scatter(output, [c.contiguous() for c in input_chunks], op=dist.ReduceOp.SUM)
+            return output
+        except Exception as exc:
+            raise CommunicationSyncError(f"torch.distributed reduce_scatter failed: {exc}")
 
 
 def create_communicator(

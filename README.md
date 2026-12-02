@@ -34,6 +34,7 @@ This repository contains the complete implementation of **Member 3 (Tensor Paral
 | **Day 20** | Week 4 - Final Sign-Off | **Final Deliverables Sign-Off & Performance Report** | Full Week 3 & 4 Deliverables package: benchmark report ([`docs/performance_and_optimization_report.md`](docs/performance_and_optimization_report.md)) and final deliverables test suite (`test_week3_week4_final_deliverables.py`). |
 | **Day 21** | Advanced Extension | **Context Parallelism (Ring Attention Engine)** | `RingAttentionCommunicator`, `RingSelfAttention` (circular P2P Key-Value block circulation for ultra-long context window scaling). |
 | **Day 22** | Advanced Extension | **Parallel ALiBi Relative Position Bias Engine** | `AlibiSlopeCalculator`, `ParallelAlibiBias` (head-sharded ALiBi geometric slopes with single-node parity and chunked kernel integration). |
+| **Day 23** | Advanced Extension | **Sequence Parallelism (All-Gather / Reduce-Scatter)** | `SequenceParallelCoordinator`, `SequenceParallelAttentionBlock`, and `reduce_scatter_sum` collective reducing residual/norm activation memory by `world_size`. |
 
 ---
 

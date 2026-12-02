@@ -90,6 +90,10 @@ from dmg.tensor_parallel.rotary import (
     GQAHeadExpander,
     RotaryEmbedding,
 )
+from dmg.tensor_parallel.sequence_parallel import (
+    SequenceParallelAttentionBlock,
+    SequenceParallelCoordinator,
+)
 from dmg.tensor_parallel.sharding import (
     AttentionHeadSharder,
     AttentionShardManifest,
@@ -167,4 +171,6 @@ __all__ = [
     "RingSelfAttention",
     "AlibiSlopeCalculator",
     "ParallelAlibiBias",
+    "SequenceParallelCoordinator",
+    "SequenceParallelAttentionBlock",
 ]
