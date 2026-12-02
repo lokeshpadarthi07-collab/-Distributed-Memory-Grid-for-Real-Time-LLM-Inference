@@ -6,6 +6,11 @@ zero-copy memory-mapped weight loading, tensor sharding for distributed
 nodes, and weight integrity verification.
 """
 
+from dmg.model_loader.worker_simulator import (
+    MultiWorkerLoadSimulator,
+    MultiWorkerSimulationReport,
+    WorkerLoadMetrics,
+)
 from dmg.model_loader.compatibility_report import (
     ArchitecturePreset,
     CompatibilityMatrixEntry,
@@ -164,4 +169,7 @@ __all__ = [
     "CompatibilityMatrixEntry",
     "CompatibilityReport",
     "CompatibilityMatrixEvaluator",
+    "WorkerLoadMetrics",
+    "MultiWorkerSimulationReport",
+    "MultiWorkerLoadSimulator",
 ]
