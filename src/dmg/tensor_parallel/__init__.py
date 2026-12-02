@@ -51,6 +51,10 @@ from dmg.tensor_parallel.memory_efficient_attention import (
     ChunkedAttentionKernel,
     OnlineSoftmaxAccumulator,
 )
+from dmg.tensor_parallel.orchestrator import (
+    MasterWorkerAttentionCoordinator,
+    SingleNodeReferenceAttention,
+)
 from dmg.tensor_parallel.paged_cache import (
     BlockTable,
     PagedKVCacheManager,
@@ -135,4 +139,6 @@ __all__ = [
     "NodeHealthStatus",
     "RankHeartbeat",
     "FaultTolerantCommunicator",
+    "SingleNodeReferenceAttention",
+    "MasterWorkerAttentionCoordinator",
 ]

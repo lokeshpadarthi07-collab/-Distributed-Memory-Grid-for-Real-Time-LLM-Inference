@@ -27,6 +27,7 @@ This repository contains the complete implementation of **Member 3 (Tensor Paral
 | **Day 13** | Week 3 - Milestone | **Speculative Decoding Parallel Attention & Tree-Attention** | `SpeculativeTreeMask` (DAG attention masks for candidate token trees), `SpeculativeAttentionVerifier` (per-rank candidate evaluation, selective commit & KV rollback). |
 | **Day 14** | Week 3 - Milestone | **Input Tensor Distribution & Robust Shape Validation** | `TensorShapeValidator` (multi-rank dimensional constraint validator), `AttentionInputDistributor` (Megatron-style input replication & sequence-parallel partitioning). |
 | **Day 15** | Week 3 - Milestone | **Worker Fault Tolerance & Communication Failure Recovery** | `FaultTolerantCommunicator` (heartbeat tracking, timeout detection, degraded-mode All-Reduce compensation). |
+| **Day 16** | Week 3 - Milestone | **Master-Worker Orchestration & Single-Node Parity Engine** | `MasterWorkerAttentionCoordinator`, `SingleNodeReferenceAttention` (automated numerical equivalence validation with MSE & L_inf bounds). |
 
 ---
 
