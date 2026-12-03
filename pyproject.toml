@@ -4,26 +4,35 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "distributed-memory-grid"
-version = "0.2.0"
-description = "Enterprise Distributed Memory Grid for Real-Time LLM Inference"
+version = "1.0.0"
+description = "Enterprise Distributed Memory Grid for Real-Time LLM Inference (All 6 Modules Integrated)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "Zaalima Development Team - Project 1"}
+    {name = "Lokesh Padarthi - Zaalima Development Project 1"}
 ]
 dependencies = [
-    "safetensors>=0.4.0",
     "numpy>=1.24.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "pydantic>=2.6.0",
+    "httpx>=0.26.0",
 ]
 
 [project.optional-dependencies]
+safetensors = [
+    "safetensors>=0.4.0",
+]
 torch = [
     "torch>=2.1.0",
 ]
+grpc = [
+    "grpcio>=1.60.0",
+    "protobuf>=4.25.0",
+]
 dev = [
     "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0",
 ]
 
 [tool.setuptools.packages.find]
