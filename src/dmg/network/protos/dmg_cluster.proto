@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package dmg.cluster.v1;
+
+// Member 1 – Master-Worker gRPC Service Contract for the Distributed Memory Grid.
+service ClusterCoordinator {
+  // Worker discovery and registration handshake.
+  rpc RegisterWorker (RegisterWorkerRequest) returns (RegisterWorkerResponse);
+
+  // Periodic worker liveness heartbeat and resource telemetry.
+  rpc SendHeartbeat (HeartbeatRequest) returns (HeartbeatResponse);
+
+  // Master dispatches distributed attention/FFN compute tasks to a worker.
+  rpc ExecuteTask (TaskRequest) returns (TaskResponse);
+
+  // Synchronize distributed execution state across active ranks.
+  rpc BarrierSync (BarrierRequest) returns (BarrierResponse);
+
+  // Stream weight shard payloads from master to worker nodes.
+  rpc StreamWeightShard (stream WeightChunk) returns (ShardAck);
+}
+
+enum WorkerState {
+  WORKER_STATE_UNSPECIFIED = 0;
+  WORKER_STATE_ACTIVE = 1;
+  WORKER_STATE_BUSY = 2;
+  WORKER_STATE_FAILED = 3;
+  WORKER_STATE_DISCONNECTED = 4;
+}
+
+message RegisterWorkerRequest {
+  string node_id = 1;
+  string host = 2;
+  int32 port = 3;
+  int32 rank = 4;
+  int32 world_size = 5;
+  int64 memory_capacity_bytes = 6;
+  map<string, string> capabilities = 7;
+}
+
+message RegisterWorkerResponse {
+  bool accepted = 1;
+  string session_token = 2;
+  int32 assigned_rank = 3;
+  string message = 4;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  WorkerState state = 2;
+  int32 active_tasks = 3;
+  double memory_utilization = 4;
+  double timestamp_unix = 5;
+}
+
+message HeartbeatResponse {
+  bool acknowledged = 1;
+  double master_timestamp_unix = 2;
+  string directive = 3; // e.g., "CONTINUE", "DRAIN", "RECONNECT"
+}
+
+message TensorPayload {
+  string name = 1;
+  repeated int32 shape = 2;
+  string dtype = 3;
+  bytes raw_data = 4;
+}
+
+message TaskRequest {
+  string task_id = 1;
+  string request_id = 2;
+  string operation = 3; // "ATTENTION_FORWARD", "FFN_FORWARD", "LAYER_FORWARD"
+  int32 layer_idx = 4;
+  repeated TensorPayload inputs = 5;
+  map<string, string> params = 6;
+}
+
+message TaskResponse {
+  string task_id = 1;
+  bool success = 2;
+  repeated TensorPayload outputs = 3;
+  double execution_time_ms = 4;
+  string error_message = 5;
+}
+
+message BarrierRequest {
+  string barrier_id = 1;
+  string node_id = 2;
+  int32 rank = 3;
+  int32 expected_participants = 4;
+}
+
+message BarrierResponse {
+  string barrier_id = 1;
+  bool released = 2;
+  int32 participants_arrived = 3;
+}
+
+message WeightChunk {
+  string tensor_name = 1;
+  int32 chunk_index = 2;
+  int32 total_chunks = 3;
+  bytes payload = 4;
+  string sha256 = 5;
+}
+
+message ShardAck {
+  string tensor_name = 1;
+  bool verified = 2;
+  string message = 3;
+}

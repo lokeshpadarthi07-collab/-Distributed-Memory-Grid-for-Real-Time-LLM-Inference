@@ -220,7 +220,7 @@ class MemoryMappedWeightStore:
         slicer[dim] = slice(start, actual_end)
         sliced = arr[tuple(slicer)]
         if copy:
-            return np.ascontiguousarray(sliced)
+            return np.array(sliced, copy=True, order="C")
         return sliced
 
     def get_raw_bytes(self, tensor_name: str) -> memoryview:

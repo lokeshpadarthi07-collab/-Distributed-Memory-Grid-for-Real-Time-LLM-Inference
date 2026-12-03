@@ -292,12 +292,15 @@ class LLMWeightLoader(
 
     def close(self) -> None:
         """Shut down background prefetch threads, clear cache, and close mmap handles."""
+        import gc
+
         if self._executor is not None:
             self._executor.shutdown(wait=True)
             self._executor = None
         with self._lock:
             self._prefetch_futures.clear()
             self._cache.clear()
+        gc.collect()
         self.store.close()
 
     def __enter__(self) -> "LLMWeightLoader":
