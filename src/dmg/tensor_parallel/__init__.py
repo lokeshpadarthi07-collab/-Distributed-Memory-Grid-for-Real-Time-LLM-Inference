@@ -27,6 +27,10 @@ from dmg.tensor_parallel.config import (
     ParallelAttentionConfig,
     TensorParallelConfig,
 )
+from dmg.tensor_parallel.debugger import (
+    AttentionDiscrepancyDebugger,
+    DiscrepancyReport,
+)
 from dmg.tensor_parallel.input_distribution import AttentionInputDistributor
 from dmg.tensor_parallel.validator import TensorShapeValidator
 from dmg.tensor_parallel.engine import DistributedInferenceEngine
@@ -141,4 +145,6 @@ __all__ = [
     "FaultTolerantCommunicator",
     "SingleNodeReferenceAttention",
     "MasterWorkerAttentionCoordinator",
+    "AttentionDiscrepancyDebugger",
+    "DiscrepancyReport",
 ]

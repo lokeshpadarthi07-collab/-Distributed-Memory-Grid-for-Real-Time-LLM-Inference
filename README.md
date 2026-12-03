@@ -28,6 +28,7 @@ This repository contains the complete implementation of **Member 3 (Tensor Paral
 | **Day 14** | Week 3 - Milestone | **Input Tensor Distribution & Robust Shape Validation** | `TensorShapeValidator` (multi-rank dimensional constraint validator), `AttentionInputDistributor` (Megatron-style input replication & sequence-parallel partitioning). |
 | **Day 15** | Week 3 - Milestone | **Worker Fault Tolerance & Communication Failure Recovery** | `FaultTolerantCommunicator` (heartbeat tracking, timeout detection, degraded-mode All-Reduce compensation). |
 | **Day 16** | Week 3 - Milestone | **Master-Worker Orchestration & Single-Node Parity Engine** | `MasterWorkerAttentionCoordinator`, `SingleNodeReferenceAttention` (automated numerical equivalence validation with MSE & L_inf bounds). |
+| **Day 17** | Week 4 - Milestone | **Multi-Worker Topology Validation & Discrepancy Debugger** | `AttentionDiscrepancyDebugger` (element-wise statistical deviation analysis, MAE, MSE, Cosine Similarity, SNR dB). |
 
 ---
 
