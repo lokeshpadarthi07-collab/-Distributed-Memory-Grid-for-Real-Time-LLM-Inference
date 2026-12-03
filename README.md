@@ -48,40 +48,12 @@ Client / Swagger UI
 
 | Module | Package | Key Capabilities |
 | :--- | :--- | :--- |
-| **Member 1 – Master-Worker Network** | [`src/dmg/network/`](src/dmg/network/) | Asyncio Master & Worker servers, `dmg_cluster.proto` gRPC service contract, binary tensor RPC transport, worker registry (`Active`/`Busy`/`Failed`/`Disconnected`), heartbeat TTL monitoring, barrier sync, automatic task failover & reconnection. |
+| **Member 1 – Master-Worker Network** | [`src/dmg/network/`](src/dmg/network/) | Asyncio Master & Worker servers, `dmg_cluster.proto` & `proto/grid.proto` gRPC service contracts, binary tensor RPC transport, worker registry (`Active`/`Busy`/`Failed`/`Disconnected`), heartbeat TTL monitoring, barrier sync, automatic task failover & reconnection. |
 | **Member 2 – Model Loading & Memory Mapping** | [`src/dmg/model_loader/`](src/dmg/model_loader/) | Zero-allocation Safetensors binary header parser, multi-shard index resolver, zero-copy OS `mmap` store, thread-pool layer prefetching & LRU cache, MHA/GQA/FFN weight sharding, SHA-256/CRC32 & `NaN`/`Inf` integrity validation, INT8/INT4 quantization, page warmer, corruption quarantine, benchmarks & compatibility reports. |
-| **Member 3 – Distributed Attention Parallelism** | [`src/dmg/attention/`](src/dmg/attention/) | `TensorParallelGroup` (`torch.distributed` + deterministic collective backend), head-aligned MHA & GQA attention partitioning, RoPE & RMSNorm, incremental KV decoding, reference single-node numerical equivalence validation (`max_abs_diff < 1e-4`), latency benchmarks. |
+| **Member 3 – Distributed Attention Parallelism** | [`src/dmg/attention/`](src/dmg/attention/) & [`src/dmg/tensor_parallel/`](src/dmg/tensor_parallel/) | `TensorParallelGroup` (`torch.distributed` + deterministic collective backend), head-aligned MHA & GQA attention partitioning, RoPE, ALiBi, ring context-parallel attention, incremental KV decoding, reference single-node numerical equivalence validation, and latency benchmarks. |
 | **Member 4 – Distributed FFN & Tensor Comm** | [`src/dmg/ffn/`](src/dmg/ffn/) | Megatron-style SwiGLU FFN parallelism (column-parallel `gate_proj`/`up_proj` + row-parallel `down_proj`), checksummed `TensorCommunicator` with optional FP16 wire compression, async stage barriers, lossless reconstruction & benchmarks. |
 | **Member 5 – Asynchronous Paged KV-Cache** | [`src/dmg/kv_cache/`](src/dmg/kv_cache/) | Fixed-size `PagedBlockPool` guaranteeing **0.0% external memory fragmentation**, O(1) free-list block reuse, per-request isolation, LRU eviction under memory pressure, zero-leak cancellation cleanup, and memory/fragmentation profiler. |
 | **Member 6 – FastAPI Inference Gateway** | [`src/dmg/api/`](src/dmg/api/) | Production FastAPI app with OpenAPI/Swagger, `POST /v1/inference`, `POST /v1/inference/stream` (SSE), `GET/DELETE /v1/requests/{id}`, `GET /health`, `GET /status`, bounded `AsyncInferenceQueue`, structured JSON logging & error envelopes. |
-
----
-
-## Project Structure
-
-```text
-Distributed Memory Grid for Real-Time LLM Inference/
-├── Dockerfile
-├── docker-compose.yml
-├── pyproject.toml
-├── requirements.txt
-├── README.md
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── MODEL_SETUP_AND_COMPATIBILITY.md
-├── scripts/
-│   └── demo_end_to_end.py
-├── src/dmg/
-│   ├── core/               # Shared exceptions, protocols, structured JSON logging
-│   ├── network/            # Member 1: Master, Worker, Registry, Scheduler, RPC & .proto
-│   ├── model_loader/       # Member 2: Safetensors, mmap, Sharding, Validator, Benchmarks
-│   ├── attention/          # Member 3: TensorParallelGroup, RoPE, Distributed Attention
-│   ├── ffn/                # Member 4: Distributed SwiGLU FFN & TensorCommunicator
-│   ├── kv_cache/           # Member 5: PagedBlockPool & AsyncKVCacheManager
-│   ├── engine/             # Unified 6-Module DistributedInferenceEngine
-│   └── api/                # Member 6: FastAPI Gateway, Schemas, AsyncInferenceQueue
-└── tests/                  # Unit, integration, failure-scenario, and E2E test suites
-```
 
 ---
 
@@ -94,7 +66,7 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-### 2. Run the Full Test Suite (All 6 Modules + E2E)
+### 2. Run the Test Suite
 
 ```bash
 pytest -v
@@ -118,3 +90,5 @@ docker compose up --build
 
 - [System Architecture & Integration Guide](docs/ARCHITECTURE.md)
 - [Model Setup, Compatibility Matrix & Loading Limitations](docs/MODEL_SETUP_AND_COMPATIBILITY.md)
+- [Tensor Parallelism Architecture](docs/tensor_parallelism_architecture.md)
+- [Performance & Optimization Report](docs/performance_and_optimization_report.md)
