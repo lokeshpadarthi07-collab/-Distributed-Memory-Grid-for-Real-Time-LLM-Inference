@@ -1,0 +1,19 @@
+version: "3.9"
+
+services:
+  dmg-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dmg-inference-gateway
+    ports:
+      - "8000:8000"
+      - "50050:50050"
+    environment:
+      - DMG_WORLD_SIZE=2
+      - DMG_KV_NUM_BLOCKS=256
+      - DMG_KV_BLOCK_SIZE=16
+      - DMG_LOG_LEVEL=INFO
+    volumes:
+      - ./checkpoints:/app/checkpoints:ro
+    restart: unless-stopped

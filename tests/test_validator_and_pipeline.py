@@ -74,7 +74,9 @@ class TestTensorIntegrityValidator:
             assert validator.validate_distributed_packages(packages, store=store)
 
             # Tamper with a weight in rank 2's shard package
-            packages[2].tensors["model.layers.0.self_attn.q_proj.weight"][0, 0] += 999.0
+            tampered = packages[2].tensors["model.layers.0.self_attn.q_proj.weight"].copy()
+            tampered[0, 0] += 999.0
+            packages[2].tensors["model.layers.0.self_attn.q_proj.weight"] = tampered
             with pytest.raises(IntegrityValidationError, match="SHA-256 checksum mismatch"):
                 validator.validate_distributed_packages(packages, store=store)
 
