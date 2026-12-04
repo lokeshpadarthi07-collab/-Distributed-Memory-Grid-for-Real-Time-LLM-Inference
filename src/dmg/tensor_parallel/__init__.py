@@ -9,6 +9,10 @@ from dmg.tensor_parallel.attention import (
     ParallelSelfAttention,
     RowParallelLinear,
 )
+from dmg.tensor_parallel.benchmarking import (
+    BenchmarkResult,
+    DistributedAttentionBenchmarker,
+)
 from dmg.tensor_parallel.communicator import (
     MockCommunicator,
     MockCommunicatorGroup,
@@ -147,4 +151,6 @@ __all__ = [
     "MasterWorkerAttentionCoordinator",
     "AttentionDiscrepancyDebugger",
     "DiscrepancyReport",
+    "BenchmarkResult",
+    "DistributedAttentionBenchmarker",
 ]
