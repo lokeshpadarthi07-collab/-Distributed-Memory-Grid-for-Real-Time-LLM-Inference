@@ -68,6 +68,7 @@ from dmg.tensor_parallel.paged_cache import (
     PagedKVCacheManager,
     PhysicalBlock,
 )
+from dmg.tensor_parallel.pipeline import EndToEndInferencePipeline
 from dmg.tensor_parallel.profiler import (
     ProfilingRecord,
     TensorParallelProfiler,
@@ -153,4 +154,5 @@ __all__ = [
     "DiscrepancyReport",
     "BenchmarkResult",
     "DistributedAttentionBenchmarker",
+    "EndToEndInferencePipeline",
 ]
