@@ -6,6 +6,21 @@ zero-copy memory-mapped weight loading, tensor sharding for distributed
 nodes, and weight integrity verification.
 """
 
+from dmg.model_loader.corruption_handler import (
+    CorruptedTensorFault,
+    CorruptedWeightHandler,
+    FailureSeverity,
+    QuarantineReport,
+)
+from dmg.model_loader.benchmarks import (
+    LoadingBenchmarkReport,
+    ModelLoadingProfiler,
+    TensorLoadBenchmark,
+)
+from dmg.model_loader.workflow import (
+    DistributedWorkflowCoordinator,
+    LayerCompatibilityReport,
+)
 from dmg.model_loader.telemetry import (
     ClusterHealthReport,
     MemoryGridTelemetryCollector,
@@ -124,4 +139,13 @@ __all__ = [
     "MemoryNodeMetrics",
     "ClusterHealthReport",
     "MemoryGridTelemetryCollector",
+    "CorruptedTensorFault",
+    "FailureSeverity",
+    "QuarantineReport",
+    "CorruptedWeightHandler",
+    "TensorLoadBenchmark",
+    "LoadingBenchmarkReport",
+    "ModelLoadingProfiler",
+    "LayerCompatibilityReport",
+    "DistributedWorkflowCoordinator",
 ]
