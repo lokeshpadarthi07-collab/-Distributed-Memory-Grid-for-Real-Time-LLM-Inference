@@ -31,6 +31,10 @@ from dmg.tensor_parallel.config import (
     ParallelAttentionConfig,
     TensorParallelConfig,
 )
+from dmg.tensor_parallel.context_parallel import (
+    RingAttentionCommunicator,
+    RingSelfAttention,
+)
 from dmg.tensor_parallel.debugger import (
     AttentionDiscrepancyDebugger,
     DiscrepancyReport,
@@ -155,4 +159,6 @@ __all__ = [
     "BenchmarkResult",
     "DistributedAttentionBenchmarker",
     "EndToEndInferencePipeline",
+    "RingAttentionCommunicator",
+    "RingSelfAttention",
 ]

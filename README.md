@@ -32,6 +32,7 @@ This repository contains the complete implementation of **Member 3 (Tensor Paral
 | **Day 18** | Week 4 - Milestone | **Distributed Attention Benchmarking & Latency Profiler** | `DistributedAttentionBenchmarker` (automated multi-node sweeps, latency percentiles, throughput tokens/sec, and Markdown tables). |
 | **Day 19** | Week 4 - Milestone | **End-to-End Distributed Inference Pipeline** | `EndToEndInferencePipeline` (RMSNorm, multi-layer distributed attention TP blocks, embedding lookup, and greedy autoregressive decoding). |
 | **Day 20** | Week 4 - Final Sign-Off | **Final Deliverables Sign-Off & Performance Report** | Full Week 3 & 4 Deliverables package: benchmark report ([`docs/performance_and_optimization_report.md`](docs/performance_and_optimization_report.md)) and final deliverables test suite (`test_week3_week4_final_deliverables.py`). |
+| **Day 21** | Advanced Extension | **Context Parallelism (Ring Attention Engine)** | `RingAttentionCommunicator`, `RingSelfAttention` (circular P2P Key-Value block circulation for ultra-long context window scaling). |
 
 ---
 
