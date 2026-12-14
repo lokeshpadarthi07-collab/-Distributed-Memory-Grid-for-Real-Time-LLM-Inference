@@ -102,7 +102,6 @@ class TestNetworkArchitecture(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(task.status, "RUNNING")
 
         worker_a = await registry.get_worker("worker-a")
-        self.assertIsNotNone(worker_a)
         assert worker_a is not None
         self.assertEqual(worker_a.state, "BUSY")
 
@@ -117,6 +116,63 @@ class TestNetworkArchitecture(unittest.IsolatedAsyncioTestCase):
         worker_b = await registry.get_worker("worker-b")
         assert worker_b is not None
         self.assertEqual(worker_b.state, "ACTIVE")
+
+    async def test_reconnection_recovery_and_concurrent_scheduling(self) -> None:
+        registry = MasterRegistry()
+        sync_manager = ClusterSyncManager(registry=registry, heartbeat_timeout_sec=1.0)
+        scheduler = TaskScheduler(registry=registry)
+
+        for idx, mem in enumerate([8_000_000_000, 6_000_000_000, 4_000_000_000]):
+            await registry.register_worker(
+                WorkerRecord(
+                    worker_id=f"node-{idx}",
+                    host="127.0.0.1",
+                    port=50100 + idx,
+                    available_memory_bytes=mem,
+                    rank=idx,
+                    world_size=3,
+                )
+            )
+
+        # Simulate clean disconnect and reconnection recovery on node-2
+        disconnected = await sync_manager.mark_worker_disconnected("node-2")
+        self.assertTrue(disconnected)
+        node2_before = await registry.get_worker("node-2")
+        assert node2_before is not None
+        self.assertEqual(node2_before.state, "DISCONNECTED")
+
+        re_rank = await registry.register_worker(
+            WorkerRecord(
+                worker_id="node-2",
+                host="127.0.0.1",
+                port=50102,
+                available_memory_bytes=7_500_000_000,
+                rank=2,
+                world_size=3,
+            )
+        )
+        self.assertEqual(re_rank, 2)
+        node2_after = await registry.get_worker("node-2")
+        assert node2_after is not None
+        self.assertEqual(node2_after.state, "ACTIVE")
+        self.assertEqual(node2_after.reconnect_count, 1)
+
+        # Submit multiple tasks concurrently
+        tasks = await asyncio.gather(
+            *[
+                scheduler.submit_task(payload={"seq": i}, task_id=f"conc-{i}")
+                for i in range(3)
+            ]
+        )
+        assigned_ids = {t.assigned_worker_id for t in tasks}
+        self.assertEqual(assigned_ids, {"node-0", "node-1", "node-2"})
+        self.assertTrue(all(t.status == "RUNNING" for t in tasks))
+
+        targets = await registry.get_active_shard_targets()
+        self.assertEqual(len(targets), 3)
+
+        for t in tasks:
+            self.assertTrue(await scheduler.complete_task(t.task_id))
 
 
 if __name__ == "__main__":
